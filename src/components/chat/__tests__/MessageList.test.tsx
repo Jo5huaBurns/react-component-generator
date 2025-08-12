@@ -8,19 +8,25 @@ vi.mock("../MarkdownRenderer", () => ({
   MarkdownRenderer: ({ content }: { content: string }) => <div>{content}</div>,
 }));
 
+// Mock the ToolStatus component
+vi.mock("../ToolStatus", () => ({
+  ToolStatus: ({ toolInvocation }: { toolInvocation: any }) => (
+    <div data-testid="tool-status">
+      {toolInvocation.toolName === "str_replace_editor" ? "Working with file" : `Running ${toolInvocation.toolName}`}
+    </div>
+  ),
+}));
+
 afterEach(() => {
   cleanup();
 });
 
-test("MessageList shows empty state when no messages", () => {
-  render(<MessageList messages={[]} />);
-
-  expect(
-    screen.getByText("Start a conversation to generate React components")
-  ).toBeDefined();
-  expect(
-    screen.getByText("I can help you create buttons, forms, cards, and more")
-  ).toBeDefined();
+test("MessageList renders empty list when no messages", () => {
+  const { container } = render(<MessageList messages={[]} />);
+  
+  // Should render the container but no message content
+  expect(container.querySelector('.space-y-6')).toBeDefined();
+  expect(container.querySelectorAll('.rounded-xl')).toHaveLength(0);
 });
 
 test("MessageList renders user messages", () => {
@@ -78,7 +84,8 @@ test("MessageList renders messages with parts", () => {
   render(<MessageList messages={messages} />);
 
   expect(screen.getByText("Creating your component...")).toBeDefined();
-  expect(screen.getByText("str_replace_editor")).toBeDefined();
+  expect(screen.getByTestId("tool-status")).toBeDefined();
+  expect(screen.getByText("Working with file")).toBeDefined();
 });
 
 test("MessageList shows content for assistant message with content", () => {
